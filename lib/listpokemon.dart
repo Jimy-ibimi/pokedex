@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pokemon_ibimi/appel.dart';
 import 'package:pokemon_ibimi/Provider.dart';
 import 'package:pokemon_ibimi/detailpokemon.dart';
 import 'package:provider/provider.dart';
@@ -43,51 +42,61 @@ class _ListPokemonState extends State<ListPokemon> {
     final pokemons = Provider.of<ProviderPokemon>(context).les_pokemons;
     final pokeproviders = Provider.of<ProviderPokemon>(context);
 
-    return GridView.builder(
-      controller: _scrollController,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 1,
-      ),
-      itemCount:
-          pokemons.length +
-          (Provider.of<ProviderPokemon>(context).isLoading ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == pokemons.length &&
-            Provider.of<ProviderPokemon>(context).isLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    return Expanded(
+      child: Container(
+        margin: EdgeInsets.only(top: 20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.white),
+          color: Colors.white,
+        ),
+        child: GridView.builder(
+          controller: _scrollController,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            childAspectRatio: 1,
+          ),
+          itemCount:
+              pokemons.length +
+              (Provider.of<ProviderPokemon>(context).isLoading ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index == pokemons.length &&
+                Provider.of<ProviderPokemon>(context).isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-        final p = pokemons[index];
-        return GestureDetector(
-          onTap: () {
-            pokeproviders.setIndexPokemon(
-              index,
-            ); // Mettez à jour l'index du Pokémon sélectionné
-            // Naviguez vers la page de détails du Pokémon
+            final p = pokemons[index];
+            return GestureDetector(
+              onTap: () {
+                pokeproviders.setIndexPokemon(
+                  index,
+                ); // Mettez à jour l'index du Pokémon sélectionné
+                // Naviguez vers la page de détails du Pokémon
 
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => Detailpokemon()),
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => Detailpokemon()),
+                );
+              },
+              child: Container(
+                height: 100,
+                padding: EdgeInsets.all(5),
+                margin: EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  children: [
+                    Expanded(child: Image.network(p['image'])),
+                    Text(p['name']),
+                  ],
+                ),
+              ),
             );
           },
-          child: Container(
-            height: 100,
-            padding: EdgeInsets.all(5),
-            margin: EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.black12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              children: [
-                Expanded(child: Image.network(p['image'])),
-                Text(p['name']),
-              ],
-            ),
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 
